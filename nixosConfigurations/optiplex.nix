@@ -59,6 +59,9 @@ in {
       };
       nix-config.enable = true;
       base.withComma = true;
+      # TODO: Figure out more reliable way to avoid breakages after updates
+      # (and also to manage the swarm of commits)
+      system.autoUpgrade.enable = lib.mkForce false;
     }
     {
       backup = {
@@ -220,15 +223,15 @@ in {
                 pointsLimit = monitorSpan / refreshInterval;
               in
                 map (service: (lib.mapAttrs (name: conf:
-                  lib.recursiveUpdate conf {
-                    widget = {
-                      type = "glances";
-                      url = "http://localhost:${toString config.services.glances.port}";
-                      version = lib.versions.major config.services.glances.package.version;
-                      inherit refreshInterval pointsLimit;
-                    };
-                  })
-                service)) [
+                    lib.recursiveUpdate conf {
+                      widget = {
+                        type = "glances";
+                        url = "http://localhost:${toString config.services.glances.port}";
+                        version = lib.versions.major config.services.glances.package.version;
+                        inherit refreshInterval pointsLimit;
+                      };
+                    })
+                  service)) [
                   {Info.widget.metric = "info";}
                   {CPU.widget.metric = "cpu";}
                   {RAM.widget.metric = "memory";}

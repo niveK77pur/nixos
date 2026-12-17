@@ -71,6 +71,7 @@ in {
             path = config.services.freshrss.dataDir;
             destinations = {
               local = "/var/lib/borgbackup/freshrss";
+              disk = "/var/lib/automount/borgbackup/freshrss";
             };
             snapperOpts = {
               TIMELINE_CREATE = true;
@@ -89,6 +90,7 @@ in {
             path = config.services.syncthing.dataDir;
             destinations = {
               local = "/var/lib/borgbackup/syncthing";
+              disk = "/var/lib/automount/borgbackup/syncthing";
             };
             snapperOpts = {
               TIMELINE_CREATE = true;
@@ -113,6 +115,7 @@ in {
             borgSnapshot.enable = false;
             destinations = {
               local = "/var/lib/borgbackup/vikunja";
+              disk = "/var/lib/automount/borgbackup/vikunja";
             };
             borgOpts = {
               encryption.mode = "none";
@@ -129,6 +132,7 @@ in {
             borgSnapshot.enable = false;
             destinations = {
               local = "/var/lib/borgbackup/copyparty";
+              disk = "/var/lib/automount/borgbackup/copyparty";
             };
             borgOpts = {
               encryption.mode = "none";

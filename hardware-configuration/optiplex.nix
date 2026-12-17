@@ -51,6 +51,24 @@
     };
   };
 
+  systemd = {
+    mounts = [
+      {
+        type = "btrfs";
+        options = "subvol=borgbackup";
+        where = "/var/lib/automount/borgbackup";
+        what = "/dev/disk/by-label/optiplex-backup";
+      }
+    ];
+    automounts = [
+      {
+        wantedBy = ["multi-user.target"];
+        automountConfig.TimeoutIdleSec = "600";
+        where = "/var/lib/automount/borgbackup";
+      }
+    ];
+  };
+
   swapDevices = [{device = "/swap/swapfile";}];
 
   # Enables DHCP on each ethernet and wireless interface. In case of scripted networking

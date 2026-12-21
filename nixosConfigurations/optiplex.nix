@@ -21,6 +21,10 @@
       bookmarks.homepage-icon = "readeck";
       tasks.homepage-icon = "vikunja";
       files.homepage-icon = "copyparty";
+      push = {
+        homepage-icon = "ntfy";
+        homepage-label = "notification";
+      };
     };
   };
 
@@ -655,6 +659,20 @@ in {
           # Update with final state
           cp "${copyparty-nix-paths}" "$stateFile"
         '';
+      };
+    }
+    {
+      services.ntfy-sh = {
+        enable = true;
+        settings = {
+          base-url = mydomain.records.push.url;
+          smtp-server-listen = ":25";
+          smtp-server-domain = mydomain.records.push.domain;
+        };
+        nginx = {
+          enable = true;
+          virtualHost = mydomain.records.push.domain;
+        };
       };
     }
   ];

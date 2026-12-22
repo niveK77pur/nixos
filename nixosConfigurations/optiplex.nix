@@ -465,12 +465,17 @@ in {
           frontendHostname = mydomain.records.tasks.domain;
           settings = {
             service = {
-              enableemailreminders = false;
               # Registration must be enabled to create first user
               enableregistration = false;
             };
             defaultsettings = {
               week_start = 1; # Monday
+            };
+            mailer = {
+              # Don't forget to set the user email to be vikunja@<push-domain>
+              enabled = true;
+              host = mydomain.records.push.domain;
+              port = 25;
             };
           };
         };

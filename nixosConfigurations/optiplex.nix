@@ -514,6 +514,8 @@ in {
             xff-hdr = "x-real-ip";
             rproxy = 1;
             e2dsa = true;
+            # do not index btrfs snapshots
+            no-idx = ''.*/(\.snapshots|\.borgbackup-snapshots)/'';
           };
         accounts.admin.passwordFile = config.age.secrets.copyparty-admin-password.path;
         volumes = {

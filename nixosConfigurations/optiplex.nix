@@ -26,6 +26,7 @@
         homepage-label = "notification";
         port = 25;
       };
+      recipes.homepage-icon = "mealie";
     };
   };
 
@@ -681,6 +682,28 @@ in {
           enable = true;
           virtualHost = mydomain.records.push.domain;
         };
+      };
+    }
+    {
+      services.mealie = {
+        enable = true;
+        listenAddress = "127.0.0.1";
+        settings = {
+          ALLOW_SIGNUP = false;
+          BASE_URL = mydomain.records.recipes.url;
+          MAX_UPLOAD_SIZE_MB = 1024;
+
+          SMTP_HOST = mydomain.records.push.domain;
+          SMTP_PORT = mydomain.records.push.port;
+          SMTP_FROM_EMAIL = "mealie@${mydomain.records.push.domain}";
+          SMTP_AUTH_STRATEGY = "NONE";
+        };
+      };
+      services.nginx.virtualHosts.${mydomain.records.recipes.domain}.locations."/" = {
+        proxyPass = "http://127.0.0.1:${toString config.services.mealie.port}";
+        extraConfig = ''
+          client_max_body_size ${config.services.mealie.settings.MAX_UPLOAD_SIZE_MB}m;
+        '';
       };
     }
   ];

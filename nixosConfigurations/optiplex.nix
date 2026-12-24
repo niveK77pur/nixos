@@ -27,6 +27,7 @@
         port = 25;
       };
       recipes.homepage-icon = "mealie";
+      wiki.homepage-icon = "trilium";
     };
   };
 
@@ -704,6 +705,15 @@ in {
         extraConfig = ''
           client_max_body_size ${config.services.mealie.settings.MAX_UPLOAD_SIZE_MB}m;
         '';
+      };
+    }
+    {
+      services.trilium-server = {
+        enable = true;
+        nginx = {
+          enable = true;
+          hostName = mydomain.records.wiki.domain;
+        };
       };
     }
   ];

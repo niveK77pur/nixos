@@ -38,6 +38,12 @@
       options = ["subvol=syncthing" "compress=zstd"];
     };
 
+    "/var/lib/trilium" = {
+      device = "/dev/disk/by-label/NIXROOT";
+      fsType = "btrfs";
+      options = ["subvol=trilium" "compress=zstd"];
+    };
+
     "/nix" = {
       device = "/dev/disk/by-label/NIXROOT";
       fsType = "btrfs";

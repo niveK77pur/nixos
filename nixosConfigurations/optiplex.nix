@@ -24,6 +24,7 @@
       push = {
         homepage-icon = "ntfy";
         homepage-label = "notification";
+        port = 25;
       };
     };
   };
@@ -475,7 +476,7 @@ in {
               # Don't forget to set the user email to be vikunja@<push-domain>
               enabled = true;
               host = mydomain.records.push.domain;
-              port = 25;
+              port = mydomain.records.push.port;
             };
           };
         };
@@ -673,7 +674,7 @@ in {
         enable = true;
         settings = {
           base-url = mydomain.records.push.url;
-          smtp-server-listen = ":25";
+          smtp-server-listen = ":${toString mydomain.records.push.port}";
           smtp-server-domain = mydomain.records.push.domain;
         };
         nginx = {

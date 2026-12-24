@@ -151,6 +151,29 @@ in {
               };
             };
           };
+          trilium = {
+            path = config.services.trilium-server.dataDir;
+            destinations = {
+              disk = "/var/lib/automount/borgbackup/trilium";
+            };
+            borgOpts = {
+              encryption.mode = "none";
+              prune.keep = {
+                daily = 15;
+                weekly = 6;
+                monthly = 12;
+                yearly = 3;
+              };
+            };
+            snapperOpts = {
+              TIMELINE_CREATE = true;
+              TIMELINE_CLEANUP = true;
+              TIMELINE_LIMIT_HOURLY = 7 * 24;
+              TIMELINE_LIMIT_DAILY = 31;
+              TIMELINE_LIMIT_WEEKLY = 10;
+              TIMELINE_LIMIT_MONTHLY = 2 * 12;
+            };
+          };
         };
       };
     }

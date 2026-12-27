@@ -5,4 +5,5 @@ in {
   "optiplex-cloudflare.age".publicKeys = [titan optiplex];
   "freshrss-api-password.age".publicKeys = [titan optiplex];
   "copyparty-admin-password.age".publicKeys = [titan optiplex];
+  "linkwarden-env-file.age".publicKeys = [titan optiplex];
 }

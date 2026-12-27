@@ -18,7 +18,11 @@
       // value) {
       freshrss.name = "rss";
       syncthing.name = "sync";
-      bookmarks.homepage-icon = "readeck";
+      bookmarks.homepage-icon = "linkwarden";
+      bookmarks-deprecated = {
+        homepage-icon = "readeck";
+        url = "http://optiplex:${toString config.services.readeck.settings.server.port}";
+      };
       tasks.homepage-icon = "vikunja";
       files.homepage-icon = "copyparty";
       push = {
@@ -462,26 +466,58 @@ in {
           enable = true;
           settings = {
             server = {
-              host = "127.0.0.1";
+              host = "0.0.0.0";
               port = 8000;
               allowed_hosts = [mydomain.records.bookmarks.domain];
               trusted_proxies = ["127.0.0.1"];
             };
           };
         };
+        # nginx.virtualHosts.${mydomain.records.bookmarks.domain}.locations."/" = {
+        #   proxyPass = "http://127.0.0.1:${toString config.services.readeck.settings.server.port}";
+        #   extraConfig = ''
+        #     proxy_set_header  X-Real-IP         $remote_addr;
+        #     proxy_set_header  Host              $host;
+        #     proxy_set_header  X-Forwarded-For   $proxy_add_x_forwarded_for;
+        #     proxy_set_header  X-Forwarded-Proto $scheme;
+        #     proxy_redirect off;
+        #     proxy_buffering off;
+        #     client_max_body_size 50M;
+        #   '';
+        # };
+      };
+    }
+    {
+      services = {
+        linkwarden = {
+          enable = true;
+          host = "127.0.0.1";
+          # Registration must be enabled to create first user
+          enableRegistration = false;
+          environmentFile = config.age.secrets.linkwarden-env-file.path;
+          environment = {
+            AUTH_URL = mydomain.records.bookmarks.url;
+            BASE_URL = mydomain.records.bookmarks.url;
+          };
+          database.createLocally = true;
+        };
         nginx.virtualHosts.${mydomain.records.bookmarks.domain}.locations."/" = {
-          proxyPass = "http://127.0.0.1:${toString config.services.readeck.settings.server.port}";
+          proxyPass = "http://${config.services.linkwarden.host}:${toString config.services.linkwarden.port}";
+          # Add config for cloudflare? https://docs.linkwarden.app/self-hosting/reverse-proxy#nginx-behind-cloudflare
           extraConfig = ''
-            proxy_set_header  X-Real-IP         $remote_addr;
-            proxy_set_header  Host              $host;
-            proxy_set_header  X-Forwarded-For   $proxy_add_x_forwarded_for;
-            proxy_set_header  X-Forwarded-Proto $scheme;
-            proxy_redirect off;
-            proxy_buffering off;
-            client_max_body_size 50M;
+            proxy_http_version 1.1;
+            proxy_set_header Host $host;
+            proxy_set_header X-Forwarded-Host $host;
+            proxy_set_header X-Forwarded-Proto $scheme;
+            proxy_set_header X-Forwarded-For $remote_addr;
+            proxy_set_header Upgrade $http_upgrade;
+            proxy_set_header Connection "upgrade";
+            proxy_set_header Forwarded "";
+            proxy_cache_bypass $http_upgrade;
           '';
         };
       };
+      age.secrets.linkwarden-env-file.file = ../secrets/linkwarden-env-file.age;
     }
     {
       services = {
